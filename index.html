@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kattile Web</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<style>
+:root {
+  --bg-void:#000;--bg-deep:#07070f;--bg-glow:#0d0820;--bg-surface:#0f0f18;--bg-surface-raised:#1c1c28;
+  --mica-bg:rgba(10,8,22,0.82);--mica-bg-raised:rgba(20,16,38,0.88);--mica-blur:blur(4px) saturate(110%);
+  --mica-border:rgba(255,255,255,0.07);--mica-border-top:rgba(255,255,255,0.11);
+  --mica-shadow:0 4px 24px rgba(0,0,0,.6),0 1px 4px rgba(0,0,0,.4);
+  --glass-bg:rgba(14,11,26,0.6);--glass-bg-light:rgba(255,255,255,0.03);--glass-bg-raised:rgba(255,255,255,0.055);
+  --glass-blur:blur(8px);--glass-border:rgba(120,100,220,0.1);--glass-border-mid:rgba(120,100,220,0.18);
+  --text-primary:#eaeaf2;--text-secondary:#b2b2c8;--text-muted:#8888a8;--text-ghost:#484860;
+  --accent:#6366f1;--accent-shift:#4f8ef7;--accent-gradient:linear-gradient(115deg,#6366f1 0%,#4f8ef7 100%);
+  --accent-dim:rgba(99,102,241,0.14);--accent-bright:#818cf8;--accent-code:#a5b4fc;
+  --border-faint:rgba(255,255,255,0.04);--border-subtle:rgba(255,255,255,0.07);
+  --shadow-sm:0 2px 8px rgba(0,0,0,.4);--shadow-md:0 4px 16px rgba(0,0,0,.5);
+  --shadow-glow:0 0 20px rgba(99,102,241,.2),0 0 40px rgba(79,142,247,.1);
+  --font-sans:'Inter','SF Pro Display',-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-mono:'JetBrains Mono','Fira Code',monospace;
+  --radius-sm:6px;--radius-md:8px;--radius-lg:12px;--radius-xl:16px;--radius-pill:30px;--radius-full:9999px;
+  --ease-out:cubic-bezier(0.4,0,0.2,1);--dur-base:200ms;--dur-slow:400ms;
+  --header-height:64px;--sidebar-width:260px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth;}
+body{
+  font-family:var(--font-sans);font-size:14px;font-weight:400;line-height:1.5;
+  color:var(--text-primary);
+  background:radial-gradient(ellipse at 40% 100%,#110d28 0%,#07070f 55%,#000 100%);
+  background-color:var(--bg-void);min-height:100vh;overflow-x:hidden;
+}
+a{color:var(--accent);text-decoration:none;transition:color var(--dur-base) var(--ease-out);}
+a:hover{color:var(--accent-bright);}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(99,102,241,.2);border-radius:var(--radius-full);}
+
+/* ── NAV ── */
+#top-nav{
+  position:fixed;top:0;left:0;right:0;height:var(--header-height);z-index:100;
+  background:var(--mica-bg);backdrop-filter:var(--mica-blur);-webkit-backdrop-filter:var(--mica-blur);
+  border-bottom:1px solid var(--mica-border);border-top-color:var(--mica-border-top);
+  display:flex;align-items:center;padding:0 28px;gap:8px;
+  box-shadow:var(--mica-shadow);
+}
+.nav-brand{
+  font-size:18px;font-weight:500;color:var(--text-primary);letter-spacing:-0.01em;
+  margin-right:20px;display:flex;align-items:center;gap:6px;flex-shrink:0;
+}
+.nav-brand-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--accent-gradient);flex-shrink:0;
+}
+.nav-badge{
+  font-family:var(--font-mono);font-size:10px;color:var(--text-muted);
+  background:var(--glass-bg-raised);border:1px solid var(--glass-border);
+  padding:2px 8px;border-radius:var(--radius-sm);margin-right:12px;
+}
+.nav-links{display:flex;align-items:center;gap:2px;flex:1;}
+.nav-link{
+  font-family:var(--font-mono);font-size:12px;color:var(--text-muted);
+  padding:6px 14px;border-radius:var(--radius-md);cursor:pointer;
+  transition:background var(--dur-base) var(--ease-out),color var(--dur-base) var(--ease-out);
+  user-select:none;border:none;background:transparent;
+}
+.nav-link:hover{background:rgba(99,102,241,.07);color:var(--text-secondary);}
+.nav-link.active{background:rgba(99,102,241,.13);color:var(--text-primary);}
+.nav-end{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.nav-icon-btn{
+  background:transparent;border:none;cursor:pointer;color:var(--text-muted);
+  padding:8px;border-radius:var(--radius-full);display:flex;align-items:center;
+  transition:background var(--dur-base) var(--ease-out),color var(--dur-base) var(--ease-out);
+}
+.nav-icon-btn:hover{background:rgba(99,102,241,.1);color:var(--text-primary);}
+.nav-icon-btn svg{width:18px;height:18px;fill:currentColor;}
+
+/* ── LAYOUT ── */
+#shell{display:flex;padding-top:var(--header-height);min-height:100vh;}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:var(--sidebar-width);flex-shrink:0;position:sticky;top:var(--header-height);
+  height:calc(100vh - var(--header-height));overflow-y:auto;overflow-x:hidden;
+  padding:24px 0 24px 20px;display:none;
+}
+#sidebar.visible{display:block;}
+.sb-section{
+  font-size:10px;font-weight:500;color:var(--text-muted);
+  margin:20px 0 6px 12px;letter-spacing:.08em;text-transform:uppercase;
+}
+.sb-link{
+  display:block;padding:7px 12px;border-radius:var(--radius-md);
+  font-size:13px;color:var(--text-secondary);cursor:pointer;
+  transition:background var(--dur-base),color var(--dur-base);margin-bottom:1px;
+  border:none;background:transparent;width:100%;text-align:left;
+}
+.sb-link:hover{background:rgba(99,102,241,.07);color:var(--text-primary);}
+.sb-link.active{background:rgba(99,102,241,.1);color:var(--text-primary);font-weight:500;}
+
+/* ── CONTENT ── */
+#content{flex:1;min-width:0;padding:48px 40px 80px;}
+.page{display:none;animation:fadeUp var(--dur-slow) var(--ease-out) forwards;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── HOME PAGE ── */
+.home-hero{max-width:680px;padding:48px 0 64px;}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--font-mono);font-size:11px;color:var(--accent-bright);
+  background:var(--accent-dim);border:1px solid rgba(99,102,241,.2);
+  padding:4px 12px;border-radius:var(--radius-full);margin-bottom:20px;
+}
+.hero-eyebrow span{width:5px;height:5px;border-radius:50%;background:var(--accent-bright);}
+.hero-title{
+  font-size:clamp(36px,5vw,56px);font-weight:300;letter-spacing:-0.03em;
+  line-height:1.1;color:var(--text-primary);margin-bottom:20px;
+}
+.hero-title em{
+  font-style:normal;
+  background:linear-gradient(115deg,#6366f1,#4f8ef7);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub{font-size:16px;color:var(--text-muted);line-height:1.7;max-width:520px;margin-bottom:36px;}
+.hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;
+  padding:9px 20px;border-radius:var(--radius-pill);cursor:pointer;border:none;
+  font-family:var(--font-sans);transition:all var(--dur-base) var(--ease-out);line-height:1;
+}
+.btn svg{width:15px;height:15px;fill:currentColor;flex-shrink:0;}
+.btn-primary{background:var(--text-primary);color:#000;}
+.btn-primary:hover{background:#fff;box-shadow:var(--shadow-glow);}
+.btn-ghost{background:transparent;color:var(--text-primary);border:1px solid var(--border-subtle);}
+.btn-ghost:hover{background:rgba(99,102,241,.07);border-color:var(--glass-border-mid);}
+.btn-accent{background:var(--accent);color:#fff;}
+.btn-accent:hover{background:var(--accent-bright);}
+
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:56px;}
+.feature-card{
+  background:var(--glass-bg-light);border:1px solid var(--glass-border);
+  border-radius:var(--radius-lg);padding:20px;
+  transition:background var(--dur-base),border-color var(--dur-base);
+}
+.feature-card:hover{background:var(--glass-bg-raised);border-color:var(--glass-border-mid);}
+.feature-icon{
+  width:36px;height:36px;border-radius:var(--radius-md);
+  background:var(--accent-dim);display:flex;align-items:center;justify-content:center;
+  margin-bottom:12px;
+}
+.feature-icon svg{width:18px;height:18px;fill:var(--accent-bright);}
+.feature-title{font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:6px;}
+.feature-desc{font-size:13px;color:var(--text-muted);line-height:1.6;}
+
+.install-block{
+  margin-top:56px;background:var(--glass-bg-light);border:1px solid var(--glass-border);
+  border-radius:var(--radius-lg);overflow:hidden;max-width:540px;
+}
+.install-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;background:rgba(99,102,241,.04);border-bottom:1px solid var(--glass-border);
+}
+.install-lang{font-family:var(--font-mono);font-size:11px;color:var(--text-muted);letter-spacing:.05em;}
+.copy-btn{
+  background:transparent;border:none;cursor:pointer;font-family:var(--font-mono);
+  font-size:11px;color:var(--text-muted);padding:4px 8px;border-radius:var(--radius-sm);
+  transition:background var(--dur-base),color var(--dur-base);
+}
+.copy-btn:hover{background:rgba(99,102,241,.1);color:var(--text-primary);}
+.install-body{padding:16px;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--text-primary);}
+.install-body .cm{color:var(--text-ghost);}
+.install-body .kw{color:var(--accent-code);}
+
+/* ── DOCS PAGE ── */
+.docs-layout{display:flex;gap:48px;max-width:900px;}
+.docs-main{flex:1;min-width:0;}
+.docs-toc{width:180px;flex-shrink:0;position:sticky;top:calc(var(--header-height) + 24px);height:fit-content;display:none;}
+@media(min-width:1100px){.docs-toc{display:block;}}
+.toc-title{font-size:10px;font-weight:500;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;}
+.toc-link{display:block;font-size:12px;color:var(--text-muted);padding:4px 0;border-left:1px solid var(--border-faint);padding-left:12px;cursor:pointer;transition:color var(--dur-base),border-color var(--dur-base);}
+.toc-link:hover{color:var(--text-secondary);border-color:var(--accent);}
+.toc-link.active{color:var(--accent-bright);border-color:var(--accent);}
+
+.doc-section{margin-bottom:56px;}
+.doc-section:first-child{margin-top:0;}
+.doc-h1{font-size:28px;font-weight:300;letter-spacing:-0.02em;color:var(--text-primary);margin-bottom:8px;}
+.doc-h2{font-size:20px;font-weight:500;letter-spacing:-0.01em;color:var(--text-primary);margin:40px 0 16px;}
+.doc-h3{font-size:15px;font-weight:500;color:var(--text-primary);margin:28px 0 10px;}
+.doc-lead{font-size:16px;color:var(--text-secondary);line-height:1.7;margin-bottom:24px;}
+.doc-p{font-size:14px;color:var(--text-secondary);line-height:1.75;margin-bottom:14px;}
+.doc-divider{border:none;border-top:1px solid var(--border-faint);margin:40px 0;}
+
+.doc-badge{
+  display:inline-flex;align-items:center;font-size:10px;font-weight:500;
+  padding:2px 8px;border-radius:var(--radius-sm);letter-spacing:.02em;
+}
+.badge-accent{background:var(--accent-dim);color:var(--accent-bright);}
+.badge-muted{background:var(--bg-surface-raised);color:var(--text-muted);}
+
+code{font-family:var(--font-mono);font-size:.88em;color:var(--accent-code);background:rgba(99,102,241,.08);padding:1px 5px;border-radius:var(--radius-sm);}
+pre{background:var(--glass-bg-light);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:16px 20px;overflow-x:auto;margin:16px 0;}
+pre code{background:transparent;padding:0;color:var(--text-primary);font-size:13px;line-height:1.7;}
+.pre-header{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;background:rgba(99,102,241,.04);border-bottom:1px solid var(--glass-border);border-radius:var(--radius-md) var(--radius-md) 0 0;}
+.pre-header+pre{border-top-left-radius:0;border-top-right-radius:0;margin-top:0;}
+.pre-wrap{border:1px solid var(--glass-border);border-radius:var(--radius-md);overflow:hidden;margin:16px 0;}
+.pre-wrap .pre-header{border-radius:0;border:none;border-bottom:1px solid var(--glass-border);}
+.pre-wrap pre{border:none;margin:0;border-radius:0;}
+
+.steps{display:flex;flex-direction:column;gap:0;margin:20px 0;}
+.step{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--border-faint);}
+.step:last-child{border-bottom:none;}
+.step-num{
+  width:24px;height:24px;border-radius:50%;flex-shrink:0;
+  background:var(--accent-dim);border:1px solid rgba(99,102,241,.25);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-mono);font-size:11px;color:var(--accent-bright);font-weight:500;
+}
+.step-body{}
+.step-title{font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:4px;}
+.step-desc{font-size:13px;color:var(--text-muted);line-height:1.65;}
+
+.prop-table{width:100%;border-collapse:collapse;font-size:13px;margin:16px 0;}
+.prop-table th{text-align:left;padding:8px 12px;font-size:11px;font-weight:500;color:var(--text-muted);letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--border-subtle);}
+.prop-table td{padding:10px 12px;border-bottom:1px solid var(--border-faint);vertical-align:top;color:var(--text-secondary);line-height:1.5;}
+.prop-table tr:last-child td{border-bottom:none;}
+.prop-table td:first-child{font-family:var(--font-mono);color:var(--accent-code);font-size:12px;}
+
+.alert{
+  display:flex;gap:12px;padding:14px 16px;border-radius:var(--radius-md);
+  font-size:13px;line-height:1.65;margin:16px 0;
+}
+.alert svg{width:16px;height:16px;fill:currentColor;flex-shrink:0;margin-top:1px;}
+.alert-info{background:rgba(99,102,241,.07);border:1px solid rgba(79,142,247,.2);color:var(--accent-bright);}
+.alert-warning{background:rgba(240,160,75,.08);border:1px solid rgba(240,160,75,.2);color:#f0a04b;}
+
+/* ── LICENSE PAGE ── */
+.license-wrap{max-width:680px;}
+.license-header{margin-bottom:40px;}
+.license-title{font-size:28px;font-weight:300;letter-spacing:-0.02em;color:var(--text-primary);margin-bottom:10px;}
+.license-meta{display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+.license-body{
+  background:var(--glass-bg-light);border:1px solid var(--glass-border);
+  border-radius:var(--radius-lg);padding:28px 32px;margin-bottom:24px;
+}
+.license-body h3{font-size:13px;font-weight:500;color:var(--text-primary);margin:24px 0 8px;letter-spacing:.01em;}
+.license-body h3:first-child{margin-top:0;}
+.license-body p{font-size:13px;color:var(--text-secondary);line-height:1.75;margin-bottom:10px;}
+.license-body p:last-child{margin-bottom:0;}
+.license-body ul{padding-left:18px;margin:8px 0;}
+.license-body li{font-size:13px;color:var(--text-secondary);line-height:1.75;margin-bottom:4px;}
+.license-divider{border:none;border-top:1px solid var(--border-faint);margin:20px 0;}
+
+/* ── ABOUT PAGE ── */
+.about-wrap{max-width:640px;}
+.about-hero{margin-bottom:48px;}
+.about-logo-row{display:flex;align-items:center;gap:16px;margin-bottom:24px;}
+.about-logo{
+  width:52px;height:52px;border-radius:var(--radius-lg);
+  background:var(--accent-dim);border:1px solid rgba(99,102,241,.25);
+  display:flex;align-items:center;justify-content:center;
+}
+.about-logo svg{width:26px;height:26px;fill:var(--accent-bright);}
+.about-name{font-size:26px;font-weight:300;letter-spacing:-0.02em;color:var(--text-primary);}
+.about-name em{font-style:normal;color:var(--accent-bright);}
+.about-tagline{font-size:15px;color:var(--text-muted);line-height:1.7;margin-bottom:32px;}
+.about-p{font-size:14px;color:var(--text-secondary);line-height:1.75;margin-bottom:14px;}
+
+.link-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:32px 0;}
+.link-card{
+  background:var(--glass-bg-light);border:1px solid var(--glass-border);
+  border-radius:var(--radius-lg);padding:18px;display:flex;flex-direction:column;gap:10px;
+  transition:background var(--dur-base),border-color var(--dur-base);text-decoration:none;
+}
+.link-card:hover{background:var(--glass-bg-raised);border-color:var(--glass-border-mid);}
+.link-card-icon{
+  width:32px;height:32px;border-radius:var(--radius-md);
+  background:var(--accent-dim);display:flex;align-items:center;justify-content:center;
+}
+.link-card-icon svg{width:16px;height:16px;fill:var(--accent-bright);}
+.link-card-label{font-size:13px;font-weight:500;color:var(--text-primary);}
+.link-card-sub{font-size:12px;color:var(--text-muted);}
+
+.stack-list{display:flex;flex-direction:column;gap:0;margin:0;}
+.stack-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0;border-bottom:1px solid var(--border-faint);
+}
+.stack-item:last-child{border-bottom:none;}
+.stack-name{font-size:13px;color:var(--text-primary);}
+.stack-role{font-size:12px;color:var(--text-muted);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  #content{padding:32px 20px 60px;}
+  .home-hero{padding:32px 0 48px;}
+  .hero-title{font-size:32px;}
+  .docs-layout{flex-direction:column;}
+  #sidebar{display:none !important;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav id="top-nav">
+  <div class="nav-brand">
+    <div class="nav-brand-dot"></div>
+    Kattile
+  </div>
+  <span class="nav-badge">v26.6.1</span>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="navigate('home',this)">Home</button>
+    <button class="nav-link" onclick="navigate('docs',this)">Docs</button>
+    <button class="nav-link" onclick="navigate('license',this)">License</button>
+    <button class="nav-link" onclick="navigate('about',this)">About</button>
+  </div>
+  <div class="nav-end">
+    <!-- GitHub -->
+    <a href="https://github.com/xzilverium/kattile" target="_blank" class="nav-icon-btn" title="GitHub">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+    </a>
+    <!-- YouTube -->
+    <a href="https://youtube.com/@xzilverium" target="_blank" class="nav-icon-btn" title="YouTube">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+    </a>
+  </div>
+</nav>
+
+<div id="shell">
+
+  <!-- SIDEBAR (docs only) -->
+  <aside id="sidebar">
+    <div class="sb-section">Getting Started</div>
+    <button class="sb-link active" onclick="scrollToSection('intro')">Introduction</button>
+    <button class="sb-link" onclick="scrollToSection('requirements')">Requirements</button>
+    <button class="sb-link" onclick="scrollToSection('installation')">Installation</button>
+    <div class="sb-section">Core</div>
+    <button class="sb-link" onclick="scrollToSection('branding')">Branding System</button>
+    <button class="sb-link" onclick="scrollToSection('air')">Air CLI</button>
+    <button class="sb-link" onclick="scrollToSection('templates')">Templates</button>
+    <button class="sb-link" onclick="scrollToSection('silver')">Silver Ambient</button>
+    <div class="sb-section">Development</div>
+    <button class="sb-link" onclick="scrollToSection('workflow')">Workflow</button>
+    <button class="sb-link" onclick="scrollToSection('versioning')">Versioning</button>
+    <button class="sb-link" onclick="scrollToSection('structure')">Structure</button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main id="content">
+
+    <!-- ═══════════════ HOME ═══════════════ -->
+    <div id="page-home" class="page active">
+      <div class="home-hero">
+        <div class="hero-eyebrow"><span></span>Laravel Application Framework</div>
+        <h1 class="hero-title">Build faster.<br>Stay <em>Laravel</em>.</h1>
+        <p class="hero-sub">Kattile extends Laravel with structured architecture, central branding, the Silver Ambient design system, Air CLI tools, and ready-made application templates.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="navigate('docs',null)">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM6 20V4h5v7h7v9H6z"/></svg>
+            Read the Docs
+          </button>
+          <a href="https://github.com/xzilverium/kattile" target="_blank" class="btn btn-ghost">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+
+      <!-- Install block -->
+      <div class="install-block">
+        <div class="install-header">
+          <span class="install-lang">bash</span>
+          <button class="copy-btn" onclick="copyCode(this,'composer create-project xzilverium/kattile myapp')">copy</button>
+        </div>
+        <div class="install-body">
+          <span class="cm"># Create a new Kattile project</span><br>
+          <span class="kw">composer</span> create-project xzilverium/kattile myapp<br>
+          <span class="kw">cd</span> myapp &amp;&amp; php artisan key:generate<br>
+          <span class="kw">php</span> artisan migrate &amp;&amp; php artisan serve
+        </div>
+      </div>
+
+      <!-- Feature grid -->
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+          <div class="feature-title">Kvendor Engine</div>
+          <div class="feature-desc">Internal engine powering Air commands, templates, manifests, and framework utilities.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="feature-title">Air CLI</div>
+          <div class="feature-desc">Command-line tools for pulling templates, rebranding projects, and managing Kattile structure.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M7 21a4 4 0 01-4-4V5h18v12a4 4 0 01-4 4H7zM16 1v4M8 1v4M3 9h18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="feature-title">Template System</div>
+          <div class="feature-desc">Ready-made templates for CRM, clinic, school, billing, and admin-panel applications.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-.293.707L13 15.414V21a1 1 0 01-1.447.894l-4-2A1 1 0 017 19v-3.586L4.293 7.707A1 1 0 014 7V5z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="feature-title">Branding System</div>
+          <div class="feature-desc">Central <code>config/brand.php</code> for project identity — name, version, logo, manufacturer.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg></div>
+          <div class="feature-title">Silver Ambient 1010</div>
+          <div class="feature-desc">Official Kattile styling system — modular CSS tokens, layout, sidebar, forms, tables, and utilities.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="feature-title">Laravel Native</div>
+          <div class="feature-desc">Fully compatible with Laravel's ecosystem — Eloquent, Artisan, Blade, migrations, and packages.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ DOCS ═══════════════ -->
+    <div id="page-docs" class="page">
+      <div class="docs-layout">
+        <div class="docs-main">
+
+          <div class="doc-section" id="intro">
+            <h1 class="doc-h1">Documentation</h1>
+            <p class="doc-lead">Kattile is a Laravel-based application framework by <strong>Xzilverium</strong>. It provides a structured starting point for building real business applications — without leaving the Laravel ecosystem.</p>
+            <div class="alert alert-info">
+              <svg viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Current version is <strong>26.6.1</strong> (Development Preview). Target first stable release: 26.6.2.</span>
+            </div>
+          </div>
+
+          <hr class="doc-divider">
+
+          <div class="doc-section" id="requirements">
+            <h2 class="doc-h2">Requirements</h2>
+            <table class="prop-table">
+              <thead><tr><th>Dependency</th><th>Version</th><th>Notes</th></tr></thead>
+              <tbody>
+                <tr><td>PHP</td><td>8.3+</td><td style="color:var(--text-muted)">Required</td></tr>
+                <tr><td>Composer</td><td>Latest</td><td style="color:var(--text-muted)">Required</td></tr>
+                <tr><td>Node.js &amp; npm</td><td>Latest LTS</td><td style="color:var(--text-muted)">Optional — frontend builds only</td></tr>
+                <tr><td>Git</td><td>Any</td><td style="color:var(--text-muted)">Optional — recommended</td></tr>
+              </tbody>
+            </table>
+            <p class="doc-p">Any Laravel-supported database works: SQLite, MySQL, MariaDB, or PostgreSQL. For local development, SQLite is the simplest choice.</p>
+          </div>
+
+          <hr class="doc-divider">
+
+          <div class="doc-section" id="installation">
+            <h2 class="doc-h2">Installation</h2>
+            <div class="steps">
+              <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                  <div class="step-title">Create a new project</div>
+                  <div class="step-desc">Use Composer's <code>create-project</code> to scaffold a fresh Kattile application.</div>
+                  <div class="pre-wrap" style="margin-top:10px;">
+                    <div class="pre-header"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">bash</span><button class="copy-btn" onclick="copyCode(this,'composer create-project xzilverium/kattile myapp')">copy</button></div>
+                    <pre><code>composer create-project xzilverium/kattile myapp
+cd myapp</code></pre>
+                  </div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                  <div class="step-title">Generate application key</div>
+                  <div class="step-desc">Kattile uses Laravel's application key for encryption. Generate it with Artisan.</div>
+                  <div class="pre-wrap" style="margin-top:10px;">
+                    <div class="pre-header"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">bash</span></div>
+                    <pre><code>php artisan key:generate</code></pre>
+                  </div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-body">
+                  <div class="step-title">Run migrations</div>
+                  <div class="step-desc">Set up your database in <code>.env</code>, then run migrations to create the initial schema.</div>
+                  <div class="pre-wrap" style="margin-top:10px;">
+                    <div class="pre-header"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">bash</span></div>
+                    <pre><code>php artisan migrate</code></pre>
+                  </div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-num">4</div>
+                <div class="step-body">
+                  <div class="step-title">Start the development server</div>
+                  <div class="step-desc">Laravel's built-in dev server is included. No external web server required.</div>
+                  <div class="pre-wrap" style="margin-top:10px;">
+                    <div class="pre-header"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">bash</span></div>
+                    <pre><code>php artisan serve
+# Visit http://127.0.0.1:8000</code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <h3 class="doc-h3">Install variants</h3>
+            <div class="pre-wrap">
+              <div class="pre-header"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">bash</span></div>
+              <pre><code># Latest stable
+composer create-project xzilverium/kattile myapp
+
+# Latest development (dev-main)
+composer create-project xzilverium/kattile myapp dev-main</code></pre>
+            </div>
+          </div>
+
+          <hr class="doc-divider">
+
+          <div class="doc-section" id="branding">
+            <h2 class="doc-h2">Branding System</h2>
+            <p class="doc-p">All project identity is centralised in <code>config/brand.php</code>. Never hard-code project names in Blade files — always resolve them through the branding config.</p>
+            <div class="pre-wrap">
+              <div class="pre-header"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">config/brand.php</span></div>
+              <pre><code>return [
+    'name'         => env('BRAND_NAME', 'Kattile'),
+    'version'      => env('BRAND_VERSION', '26.6.1'),
+    'description'  => env('BRAND_DESCRIPTION', 'The skeleton for Kattile Apps.'),
+    'manufacturer' => env('BRAND_MANUFACTURER', 'Xzilverium Realms'),
+    'icon'         => env('BRAND_ICON', 'icon.svg'),
+];</code></pre>
+            </div>
+            <p class="doc-p">Use values in Blade templates:</p>
+            <div class="pre-wrap">
+              <div class="pre-header"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">blade</span></div>
+              <pre><code>{{ config('brand.name') }}       {{-- Good --}}
+{{ config('brand.version') }}
+Kattile                          {{-- Avoid --}}</code></pre>
+            </div>
+          </div>
+
+          <hr class="doc-divider">
+
+          <div class="doc-section" id="air">
+            <h2 class="doc-h2">Air CLI</h2>
+            <p class="doc-p">Air is the Kattile command-line interface, accessible via <code>php air</code>. It manages templates, branding, and project structure.</p>
+            <table class="prop-table">
+              <thead><tr><th>Command</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td>php air --version</td><td style="color:var(--text-muted)">Show framework and Kvendor information</td></tr>
+                <tr><td>php air pull</td><td style="color:var(--text-muted)">List available templates in kvendor/templates/</td></tr>
+                <tr><td>php air pull &lt;path&gt;</td><td style="color:var(--text-muted)">Pull a specific file or folder from templates</td></tr>
+                <tr><td>php air rebrand</td><td style="color:var(--text-muted)">Interactively update config/brand.php values</td></tr>
+              </tbody>
+            </table>
+            <div class="alert alert-warning">
+              <svg viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>When Air overwrites files, backups are created automatically in <code>backups/</code> with timestamped filenames.</span>
+            </div>
+          </div>
+
+          <hr class="doc-divider">
+
+          <div class="doc-section" id="templates">
+            <h2 class="doc-h2">Templates</h2>
+            <p class="doc-p">Templates are stored in <code>kvendor/templates/</code> and can be pulled into your project with Air. Each template file may include a <code>@target</code> annotation that tells Air where to install it.</p>
+            <div class="pre-wrap">
+              <div class="pre-header"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">bash</span></div>
+              <pre><code># Pull a single template file
+php air pull config/brand.php
+
+# Pull an entire folder
+php air pull public/css</code></pre>
+            </div>
+            <h3 class="doc-h3">Available template types</h3>
+            <p class="doc-p">blank &nbsp;·&nbsp; crm &nbsp;·&nbsp; school &nbsp;·&nbsp; clinic &nbsp;·&nbsp; inventory &nbsp;·&nbsp; billing &nbsp;·&nbsp; admin-panel</p>
+          </div>
+
+          <hr class="doc-divider">
+
+          <div class="doc-section" id="silver">
+            <h2 class="doc-h2">Silver Ambient 1010</h2>
+            <p class="doc-p">Silver Ambient is Kattile's modular CSS design system. It lives in <code>resources/css/silver-ambient/</code> and is imported through the main <code>resources/css/app.css</code> entry file.</p>
+            <div class="pre-wrap">
+              <div class="pre-header"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">file structure</span></div>
+              <pre><code>resources/css/silver-ambient/
+├── tokens.css
+├── base.css
+├── layout.css
+├── sidebar.css
+├── buttons.css
+├── cards.css
+├── forms.css
+├── tables.css
+└── utilities.css</code></pre>
+            </div>
+            <p class="doc-p">Keep CSS modular. Avoid inline styles in Blade files — use Silver Ambient utility classes and components instead.</p>
+          </div>
+
+          <hr class="doc-divider">
+
+          <div class="doc-section" id="workflow">
+            <h2 class="doc-h2">Development Workflow</h2>
+            <p class="doc-p">The standard Kattile development loop:</p>
+            <ol style="padding-left:18px;margin:8px 0 16px;">
+              <li style="font-size:13px;color:var(--text-secondary);line-height:1.75;margin-bottom:4px;">Edit files locally and test with <code>php artisan serve</code></li>
+              <li style="font-size:13px;color:var(--text-secondary);line-height:1.75;margin-bottom:4px;">Run migrations when database schema changes</li>
+              <li style="font-size:13px;color:var(--text-secondary);line-height:1.75;margin-bottom:4px;">Update README.md for user-facing changes, DEV.md for developer changes</li>
+              <li style="font-size:13px;color:var(--text-secondary);line-height:1.75;margin-bottom:4px;">Commit and push to GitHub</li>
+              <li style="font-size:13px;color:var(--text-secondary);line-height:1.75;margin-bottom:4px;">Create a version tag when stable, then test a fresh installation</li>
+            </ol>
+            <div class="pre-wrap">
+              <div class="pre-header"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">release checklist</span></div>
+              <pre><code>composer install &amp;&amp; npm install &amp;&amp; npm run build
+php artisan test
+php artisan migrate:fresh
+git add . &amp;&amp; git commit -m "Release Kattile 26.6.x"
+git tag v26.6.x &amp;&amp; git push origin v26.6.x</code></pre>
+            </div>
+          </div>
+
+          <hr class="doc-divider">
+
+          <div class="doc-section" id="versioning">
+            <h2 class="doc-h2">Versioning</h2>
+            <p class="doc-p">Kattile uses a calendar-inspired version format: <code>YY.M.patch</code></p>
+            <table class="prop-table">
+              <thead><tr><th>Segment</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td>Major (26)</td><td style="color:var(--text-muted)">Year — may contain architectural changes</td></tr>
+                <tr><td>Minor (6)</td><td style="color:var(--text-muted)">Month / feature releases</td></tr>
+                <tr><td>Patch (1)</td><td style="color:var(--text-muted)">Bug fixes and small improvements</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <hr class="doc-divider">
+
+          <div class="doc-section" id="structure">
+            <h2 class="doc-h2">Project Structure</h2>
+            <div class="pre-wrap">
+              <div class="pre-header"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">directory layout</span></div>
+              <pre><code>app/              # Application logic
+bootstrap/        # Laravel bootstrap
+config/
+├── brand.php     # Kattile branding config
+database/         # Migrations and seeders
+public/
+resources/
+├── css/
+│   └── silver-ambient/   # Design system
+├── views/
+│   ├── layouts/
+│   ├── partials/
+│   └── components/
+routes/
+kvendor/
+└── templates/    # Air template source files
+templates/        # Installed project templates
+air               # Air CLI entry script
+DEV.md            # Developer guide
+README.md         # User guide
+TRADEMARKS.md     # Trademark license</code></pre>
+            </div>
+          </div>
+
+        </div><!-- /docs-main -->
+
+        <!-- TOC -->
+        <div class="docs-toc">
+          <div class="toc-title">On this page</div>
+          <a class="toc-link active" onclick="scrollToSection('intro')">Introduction</a>
+          <a class="toc-link" onclick="scrollToSection('requirements')">Requirements</a>
+          <a class="toc-link" onclick="scrollToSection('installation')">Installation</a>
+          <a class="toc-link" onclick="scrollToSection('branding')">Branding</a>
+          <a class="toc-link" onclick="scrollToSection('air')">Air CLI</a>
+          <a class="toc-link" onclick="scrollToSection('templates')">Templates</a>
+          <a class="toc-link" onclick="scrollToSection('silver')">Silver Ambient</a>
+          <a class="toc-link" onclick="scrollToSection('workflow')">Workflow</a>
+          <a class="toc-link" onclick="scrollToSection('versioning')">Versioning</a>
+          <a class="toc-link" onclick="scrollToSection('structure')">Structure</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ LICENSE ═══════════════ -->
+    <div id="page-license" class="page">
+      <div class="license-wrap">
+        <div class="license-header">
+          <h1 class="license-title">License</h1>
+          <div class="license-meta">
+            <span class="doc-badge badge-accent">MIT License</span>
+            <span class="doc-badge badge-muted">XZTML Trademark License</span>
+          </div>
+        </div>
+
+        <div class="license-body">
+          <h3>MIT License — Source Code</h3>
+          <p>Copyright © Xzilverium Realms</p>
+          <p>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
+          <p>The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p>
+          <p>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
+        </div>
+
+        <div class="license-body" style="margin-top:20px;">
+          <h3>Xzilverium Trademark License (XZTML)</h3>
+          <p>The source code is fully open source under the MIT License. This section governs use of project names, branding, and identity associated with Kattile and related projects.</p>
+
+          <div class="license-divider"></div>
+          <h3>Internal References</h3>
+          <p>The source code may contain references to names such as Kattile, Kvendor, Air, Xzilverium, and Xzilverium Realms. These may appear in configuration files, manifests, comments, templates, documentation, source code, environment files, user interfaces, and other project resources.</p>
+          <p>Users, contributors, and fork maintainers are generally not required to remove or rename such references solely because they have modified or redistributed the software. Retaining such identifiers for technical reasons is generally acceptable.</p>
+
+          <div class="license-divider"></div>
+          <h3>Misrepresentation</h3>
+          <p>You may not use the names, branding, or identity of the project in a manner that:</p>
+          <ul>
+            <li>Intentionally misleads users regarding authorship, ownership, affiliation, endorsement, or origin</li>
+            <li>Claims or implies that a modified version is an official release when it is not</li>
+            <li>Represents an individual or organization as Xzilverium or Xzilverium Realms without authorisation</li>
+            <li>Creates confusion regarding the identity of maintainers, contributors, or project ownership</li>
+            <li>Uses the project identity for deceptive, fraudulent, malicious, spam-related, or abusive purposes</li>
+          </ul>
+
+          <div class="license-divider"></div>
+          <h3>Forks and Derivative Works</h3>
+          <p>Forks and derivative works are encouraged under the MIT License. Maintainers of modified versions are encouraged to clearly identify substantial modifications when distributing their work — for example: "Based on Kattile", "Forked from Kattile", or "Modified Kattile Distribution".</p>
+
+          <div class="license-divider"></div>
+          <h3>Relationship to the MIT License</h3>
+          <p>This trademark document does not restrict rights granted under the MIT License with respect to the source code. Its purpose is to protect project identity, reduce user confusion, and discourage misrepresentation while preserving the freedoms granted by the MIT License.</p>
+        </div>
+
+        <p style="font-size:12px;color:var(--text-ghost);margin-top:20px;">See <code>LICENSE</code> and <code>TRADEMARKS.md</code> in the repository root for the canonical versions.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════ ABOUT ═══════════════ -->
+    <div id="page-about" class="page">
+      <div class="about-wrap">
+        <div class="about-hero">
+          <div class="about-logo-row">
+            <div class="about-logo">
+              <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <div>
+              <div class="about-name">Kattile <em>by Xzilverium</em></div>
+            </div>
+          </div>
+          <p class="about-tagline">A Laravel-based application framework that stands on Laravel — making development faster, cleaner, and more branded — without fighting the framework it's built on.</p>
+          <p class="about-p">Kattile exists to answer one question for every feature it adds: <em>does this make Laravel development faster, cleaner, or more professional?</em> If yes, it belongs. If not, it doesn't.</p>
+          <p class="about-p">It provides better default structure, a central branding system, the Silver Ambient design system, Air CLI commands, and ready-made templates for real business applications — all while staying familiar to any Laravel developer.</p>
+        </div>
+
+        <h2 class="doc-h2" style="margin-top:0;">Find us</h2>
+        <div class="link-cards">
+          <a href="https://github.com/xzilverium/kattile" target="_blank" class="link-card">
+            <div class="link-card-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+            </div>
+            <div class="link-card-label">GitHub</div>
+            <div class="link-card-sub">xzilverium/kattile</div>
+          </a>
+          <a href="https://youtube.com/@xzilverium" target="_blank" class="link-card">
+            <div class="link-card-icon">
+              <svg viewBox="0 0 24 24"><path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+            </div>
+            <div class="link-card-label">YouTube</div>
+            <div class="link-card-sub">@xzilverium</div>
+          </a>
+          <a href="https://youtube.com/@zyberxoder" target="_blank" class="link-card">
+            <div class="link-card-icon">
+              <svg viewBox="0 0 24 24"><path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+            </div>
+            <div class="link-card-label">YouTube</div>
+            <div class="link-card-sub">@zyberxoder</div>
+          </a>
+          <a href="https://packagist.org/packages/xzilverium/kattile" target="_blank" class="link-card">
+            <div class="link-card-icon">
+              <svg viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="link-card-label">Packagist</div>
+            <div class="link-card-sub">xzilverium/kattile</div>
+          </a>
+        </div>
+
+        <h2 class="doc-h2">Built on</h2>
+        <div class="stack-list">
+          <div class="stack-item"><span class="stack-name">Laravel</span><span class="stack-role">PHP application framework</span></div>
+          <div class="stack-item"><span class="stack-name">PHP 8.3+</span><span class="stack-role">Runtime</span></div>
+          <div class="stack-item"><span class="stack-name">Composer</span><span class="stack-role">Dependency management</span></div>
+          <div class="stack-item"><span class="stack-name">Silver Ambient 1010</span><span class="stack-role">Kattile design system</span></div>
+          <div class="stack-item"><span class="stack-name">Kvendor Engine</span><span class="stack-role">Internal framework engine</span></div>
+          <div class="stack-item"><span class="stack-name">Air CLI</span><span class="stack-role">Command-line tooling</span></div>
+        </div>
+
+        <p style="font-size:13px;color:var(--text-ghost);margin-top:40px;line-height:1.6;">Created and maintained by <strong style="color:var(--text-muted);">Xzilverium Realms</strong>. Built upon Laravel and the PHP open-source ecosystem.</p>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+function navigate(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+
+  const el = document.getElementById('page-' + page);
+  if (el) el.classList.add('active');
+
+  if (btn) {
+    btn.classList.add('active');
+  } else {
+    document.querySelectorAll('.nav-link').forEach(l => {
+      if (l.textContent.toLowerCase().trim() === page) l.classList.add('active');
+    });
+  }
+
+  const sidebar = document.getElementById('sidebar');
+  sidebar.classList.toggle('visible', page === 'docs');
+
+  window.scrollTo(0, 0);
+}
+
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const offset = 80;
+  const top = el.getBoundingClientRect().top + window.scrollY - offset;
+  window.scrollTo({ top, behavior: 'smooth' });
+  document.querySelectorAll('.sb-link,.toc-link').forEach(l => l.classList.remove('active'));
+  document.querySelectorAll('[onclick="scrollToSection(\'' + id + '\')"]').forEach(l => l.classList.add('active'));
+}
+
+function copyCode(btn, text) {
+  const t = text || btn.closest('.pre-wrap,. install-block').querySelector('code').textContent;
+  navigator.clipboard.writeText(t).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'copied!';
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+}
+
+// Docs scroll spy
+const content = document.getElementById('content');
+content.addEventListener('scroll', () => {}, { passive: true });
+
+window.addEventListener('scroll', () => {
+  const sections = ['intro','requirements','installation','branding','air','templates','silver','workflow','versioning','structure'];
+  let current = '';
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top < 100) current = id;
+  });
+  if (current) {
+    document.querySelectorAll('.sb-link,.toc-link').forEach(l => l.classList.remove('active'));
+    document.querySelectorAll('[onclick="scrollToSection(\'' + current + '\')"]').forEach(l => l.classList.add('active'));
+  }
+}, { passive: true });
+</script>
+</body>
+</html>
